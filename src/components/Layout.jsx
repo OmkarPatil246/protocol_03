@@ -89,7 +89,11 @@ export default function Layout({ children, title, nav, surface = 'patient' }) {
                   }`
                 }
               >
-                {item.icon && <span aria-hidden="true">{item.icon}</span>}
+                {item.icon && (
+                  typeof item.icon === 'string' ? 
+                    <span aria-hidden="true">{item.icon}</span> : 
+                    <span aria-hidden="true">{item.icon}</span>
+                )}
                 {item.label}
               </NavLink>
             ))}

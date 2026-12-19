@@ -13,6 +13,7 @@ import {
   recallToken, repeatAnnouncement, callSpecificToken, checkCallFreshness,
 } from '../../lib/queue.js';
 import { waitMinutesLabel, DEFAULT_SERVICE_SEC, formatDurationLong } from '../../lib/wait.js';
+import { Home, Calendar, PlusCircle, Radio, Building2, User, Ambulance, SkipForward, RotateCcw, Volume2, X, CheckCircle, AlertTriangle, ExternalLink, Clock, CheckSquare, XCircle, Hourglass } from 'lucide-react';
 
 // Queue Control — the heart of the system.
 // Buttons: Call Next (N), Recall (R), Repeat (A), Skip (S), Mark Served (D),
@@ -65,7 +66,7 @@ export default function QueueControl() {
     // Two staff members simultaneously: if the live call event changed since
     // our last render, show a flash instead of acting on stale data.
     const fresh = await checkCallFreshness({ hospitalId, date: today, expectedEventId: currentEventId });
-    if (!fresh) { setFlash('⚠️ Another staff member just changed the queue. Please check and try again.'); return false; }
+    if (!fresh) { setFlash('Another staff member just changed the queue. Please check and try again.'); return false; }
     return true;
   };
 
@@ -74,11 +75,11 @@ export default function QueueControl() {
     setFlash(''); setBusy(true);
     try {
       if (kind === 'callNext') {
-        if (!next) { setFlash('⌛ No waiting tokens.'); return; }
+        if (!next) { setFlash('No waiting tokens.'); return; }
         if (!(await guard())) return;
         await serveCurrentAndCallNext({ hospitalId, date: today, current, next });
       } else if (kind === 'skipAndCall') {
-        if (!next) { setFlash('⌛ No waiting tokens.'); return; }
+        if (!next) { setFlash('No waiting tokens.'); return; }
         if (!(await guard())) return;
         await serveCurrentAndCallNext({ hospitalId, date: today, current, next, skipCurrent: true });
       } else if (kind === 'skip') {
@@ -100,7 +101,7 @@ export default function QueueControl() {
         setConfirmCall(null);
       }
     } catch (e) {
-      setFlash(`⚠️ ${t('common.error')}`);
+      setFlash(t('common.error'));
     } finally {
       setBusy(false);
     }
@@ -111,22 +112,24 @@ export default function QueueControl() {
   return (
     <Layout
       surface="staff"
-      title={`📣 ${t('staff.queueControl')}`}
+      title={t('staff.queueControl')}
       nav={[
-        { to: '/staff', icon: '🏠', label: t('staff.home'), end: true },
-        { to: '/staff/appointments', icon: '📅', label: t('staff.appointments') },
-        { to: '/staff/new', icon: '➕', label: t('staff.newAppointment') },
-        { to: '/staff/queue', icon: '📣', label: t('staff.queueControl') },
-        { to: '/staff/hospital', icon: '🏥', label: t('staff.hospitalSettings') },
-        { to: '/staff/profile', icon: '👤', label: t('staff.staffProfile') },
+        { to: '/staff', icon: <Home className="w-5 h-5" />, label: t('staff.home'), end: true },
+        { to: '/staff/appointments', icon: <Calendar className="w-5 h-5" />, label: t('staff.appointments') },
+        { to: '/staff/new', icon: <PlusCircle className="w-5 h-5" />, label: t('staff.newAppointment') },
+        { to: '/staff/queue', icon: <Radio className="w-5 h-5" />, label: t('staff.queueControl') },
+        { to: '/staff/hospital', icon: <Building2 className="w-5 h-5" />, label: t('staff.hospitalSettings') },
+        { to: '/staff/profile', icon: <User className="w-5 h-5" />, label: t('staff.staffProfile') },
       ]}
     >
       {/* Triage banner — always visible */}
-      <p className="bg-red-100 border-2 border-red-600 rounded-xl p-3 font-bold text-red-900" role="note">
-        🚑 {t('staff.triageBanner')}
+      <p className="bg-red-100 border-2 border-red-600 rounded-xl p-3 font-bold text-red-900 flex items-center gap-2" role="note">
+        <Ambulance className="w-5 h-5" /> {t('staff.triageBanner')}
       </p>
 
-      {flash && <p className="mt-3 bg-yellow-100 border-2 border-yellow-600 rounded-xl p-3 font-semibold" role="alert">{flash}</p>}
+      {flash && <p className="mt-3 bg-yellow-100 border-2 border-yellow-600 rounded-xl p-3 font-semibold flex items-center gap-2" role="alert">
+        <AlertTriangle className="w-5 h-5" /> {flash}
+      </p>}
 
       {/* Now calling panel */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -135,41 +138,43 @@ export default function QueueControl() {
           {current ? (
             <p className="font-black leading-none" style={{ fontSize: 'clamp(72px, 14vw, 200px)', color: '#e3b23c' }}>{current.tokenNo}</p>
           ) : (
-            <p className="font-bold text-3xl opacity-80 py-10">⌛ {t('display.waitingForCall')}</p>
+            <p className="font-bold text-3xl opacity-80 py-10 flex items-center justify-center gap-3">
+              <Hourglass className="w-8 h-8" /> {t('display.waitingForCall')}
+            </p>
           )}
-          <p className="mt-2 text-xl">
-            ⏭️ {t('staff.nextTokens')}: {groups.waiting.slice(0, 3).map((w) => w.tokenNo).join(' · ') || '—'}
+          <p className="mt-2 text-xl flex items-center justify-center gap-2">
+            <SkipForward className="w-5 h-5" /> {t('staff.nextTokens')}: {groups.waiting.slice(0, 3).map((w) => w.tokenNo).join(' · ') || '—'}
           </p>
         </section>
 
         <section className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-2">
-          <p className="text-lg">⏳ {t('staff.waitingNow')}: <strong>{groups.waiting.length}</strong></p>
-          <p className="text-lg">✅ {t('staff.servedCount')}: <strong>{groups.served.length}</strong></p>
-          <p className="text-lg">❌ {t('staff.skippedCount')}: <strong>{groups.skipped.length}</strong></p>
-          <p className="text-lg">⏱️ {t('staff.avgShort')}: <strong>{formatDurationLong(avgSec)}</strong></p>
-          <p className="text-lg">🕒 {t('staff.estShort')}: <strong>~{estMin} min</strong></p>
+          <p className="text-lg flex items-center gap-2"><Hourglass className="w-5 h-5" /> {t('staff.waitingNow')}: <strong>{groups.waiting.length}</strong></p>
+          <p className="text-lg flex items-center gap-2"><CheckSquare className="w-5 h-5" /> {t('staff.servedCount')}: <strong>{groups.served.length}</strong></p>
+          <p className="text-lg flex items-center gap-2"><XCircle className="w-5 h-5" /> {t('staff.skippedCount')}: <strong>{groups.skipped.length}</strong></p>
+          <p className="text-lg flex items-center gap-2"><Clock className="w-5 h-5" /> {t('staff.avgShort')}: <strong>{formatDurationLong(avgSec)}</strong></p>
+          <p className="text-lg flex items-center gap-2"><Clock className="w-5 h-5" /> {t('staff.estShort')}: <strong>~{estMin} min</strong></p>
         </section>
       </div>
 
       {/* Control buttons */}
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" disabled={busy || !next} onClick={() => act('callNext')} className={`${btnCls} bg-primary text-white`}>
-          <span aria-hidden="true" className="text-2xl">📣</span> {current ? t('staff.serveAndCall') : t('staff.callNext')} <kbd className="bg-black/30 px-2 rounded text-sm">N</kbd>
+          <Radio className="w-6 h-6" /> {current ? t('staff.serveAndCall') : t('staff.callNext')} <kbd className="bg-black/30 px-2 rounded text-sm">N</kbd>
         </button>
         <button type="button" disabled={busy || !next || !current} onClick={() => act('skipAndCall')} className={`${btnCls} bg-amber-700 text-white`}>
-          <span aria-hidden="true" className="text-2xl">⏭️</span> {t('staff.skipAndCall')} <kbd className="bg-black/30 px-2 rounded text-sm">⇧N</kbd>
+          <SkipForward className="w-6 h-6" /> {t('staff.skipAndCall')} <kbd className="bg-black/30 px-2 rounded text-sm">⇧N</kbd>
         </button>
         <button type="button" disabled={busy || !groups.skipped.length} onClick={() => act('recall')} className={`${btnCls} bg-accent text-white`}>
-          <span aria-hidden="true" className="text-2xl">🔁</span> {t('staff.recall')} <kbd className="bg-black/30 px-2 rounded text-sm">R</kbd>
+          <RotateCcw className="w-6 h-6" /> {t('staff.recall')} <kbd className="bg-black/30 px-2 rounded text-sm">R</kbd>
         </button>
         <button type="button" disabled={busy || !current} onClick={() => act('repeat')} className={`${btnCls} bg-primary-light text-white`}>
-          <span aria-hidden="true" className="text-2xl">🗣️</span> {t('staff.repeat')} <kbd className="bg-black/30 px-2 rounded text-sm">A</kbd>
+          <Volume2 className="w-6 h-6" /> {t('staff.repeat')} <kbd className="bg-black/30 px-2 rounded text-sm">A</kbd>
         </button>
         <button type="button" disabled={busy || !current} onClick={() => act('skip')} className={`${btnCls} bg-red-700 text-white`}>
-          <span aria-hidden="true" className="text-2xl">❌</span> {t('staff.skip')} <kbd className="bg-black/30 px-2 rounded text-sm">S</kbd>
+          <X className="w-6 h-6" /> {t('staff.skip')} <kbd className="bg-black/30 px-2 rounded text-sm">S</kbd>
         </button>
         <button type="button" disabled={busy || !current} onClick={() => act('serve')} className={`${btnCls} bg-green-700 text-white`}>
-          <span aria-hidden="true" className="text-2xl">✅</span> {t('staff.markServed')} <kbd className="bg-black/30 px-2 rounded text-sm">D</kbd>
+          <CheckCircle className="w-6 h-6" /> {t('staff.markServed')} <kbd className="bg-black/30 px-2 rounded text-sm">D</kbd>
         </button>
       </div>
 
@@ -191,8 +196,8 @@ export default function QueueControl() {
             <option key={x.id} value={x.id}>{x.tokenNo} ({x.status})</option>
           ))}
         </select>
-        <a href={`/display/${hospitalId}`} target="_blank" rel="noreferrer" className="ml-auto underline font-bold text-primary">
-          📺 {t('staff.openDisplay')}
+        <a href={`/display/${hospitalId}`} target="_blank" rel="noreferrer" className="ml-auto underline font-bold text-primary flex items-center gap-1">
+          <ExternalLink className="w-5 h-5" /> {t('staff.openDisplay')}
         </a>
       </div>
 
@@ -209,8 +214,8 @@ export default function QueueControl() {
                   <span className="truncate">{a.patientName}</span>
                   {a.outOfOrder && <span className="text-xs bg-red-100 border border-red-400 rounded px-1">emergency</span>}
                   {status === 'skipped' && (
-                    <button type="button" onClick={() => act('recall', a)} className="ml-auto px-2 py-1 rounded bg-accent text-white text-sm font-bold">
-                      🔁 {t('staff.recall')}
+                    <button type="button" onClick={() => act('recall', a)} className="ml-auto px-2 py-1 rounded bg-accent text-white text-sm font-bold flex items-center gap-1">
+                      <RotateCcw className="w-4 h-4" /> {t('staff.recall')}
                     </button>
                   )}
                 </li>
@@ -224,7 +229,7 @@ export default function QueueControl() {
         <p className="text-lg">{t('staff.callSpecificConfirm')}</p>
         {confirmCall && <p className="text-2xl font-black text-primary mt-2">Token {confirmCall.tokenNo}</p>}
         <div className="flex gap-3 mt-4">
-          <BigButton variant="danger" icon="📣" disabled={busy} onClick={() => act('callSpecific')}>{t('common.confirm')}</BigButton>
+          <BigButton variant="danger" icon={<Radio className="w-5 h-5" />} disabled={busy} onClick={() => act('callSpecific')}>{t('common.confirm')}</BigButton>
           <BigButton variant="secondary" onClick={() => setConfirmCall(null)}>{t('common.cancel')}</BigButton>
         </div>
       </Modal>

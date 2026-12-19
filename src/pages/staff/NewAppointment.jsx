@@ -14,6 +14,7 @@ import { candidateUsid, normalizeUsid, isValidUsid, isValidMobile, normalizeMobi
 import TokenPrintView from '../../components/TokenPrintView.jsx';
 import { waitMinutesLabel, DEFAULT_SERVICE_SEC } from '../../lib/wait.js';
 import { QRCodeSVG } from 'qrcode.react';
+import { Home, Calendar, PlusCircle, Radio, Building2, User, Ticket, Search, Camera, AlertTriangle, Printer, CheckCircle, IdCard, UserPlus } from 'lucide-react';
 
 // New Appointment: three tabs in one screen.
 // A) Quick Token (walk-in, one tap) B) USID / QR C) New patient.
@@ -202,7 +203,9 @@ export default function NewAppointment() {
   if (!hospitalId) {
     return (
       <Layout surface="staff" title={t('staff.newAppointment')}>
-        <p className="bg-white border-2 border-gray-300 rounded-xl p-4">🏥 {t('staff.noHospitalYet')}</p>
+        <p className="bg-white border-2 border-gray-300 rounded-xl p-4 flex items-center gap-2">
+          <Building2 className="w-5 h-5" /> {t('staff.noHospitalYet')}
+        </p>
       </Layout>
     );
   }
@@ -216,14 +219,14 @@ export default function NewAppointment() {
   return (
     <Layout
       surface="staff"
-      title={`➕ ${t('staff.newAppointment')}`}
+      title={t('staff.newAppointment')}
       nav={[
-        { to: '/staff', icon: '🏠', label: t('staff.home'), end: true },
-        { to: '/staff/appointments', icon: '📅', label: t('staff.appointments') },
-        { to: '/staff/new', icon: '➕', label: t('staff.newAppointment') },
-        { to: '/staff/queue', icon: '📣', label: t('staff.queueControl') },
-        { to: '/staff/hospital', icon: '🏥', label: t('staff.hospitalSettings') },
-        { to: '/staff/profile', icon: '👤', label: t('staff.staffProfile') },
+        { to: '/staff', icon: <Home className="w-5 h-5" />, label: t('staff.home'), end: true },
+        { to: '/staff/appointments', icon: <Calendar className="w-5 h-5" />, label: t('staff.appointments') },
+        { to: '/staff/new', icon: <PlusCircle className="w-5 h-5" />, label: t('staff.newAppointment') },
+        { to: '/staff/queue', icon: <Radio className="w-5 h-5" />, label: t('staff.queueControl') },
+        { to: '/staff/hospital', icon: <Building2 className="w-5 h-5" />, label: t('staff.hospitalSettings') },
+        { to: '/staff/profile', icon: <User className="w-5 h-5" />, label: t('staff.staffProfile') },
       ]}
     >
       {/* Print overlay for the issued token */}
@@ -238,8 +241,8 @@ export default function NewAppointment() {
               </div>
             )}
             <div className="flex flex-wrap gap-2 mt-3 no-print">
-              <BigButton icon="🖨️" onClick={() => window.print()} className="!text-base">{t('common.reprint')}</BigButton>
-              <BigButton variant="secondary" icon="✅" onClick={() => { setPrinted(null); window.focus(); }} className="!text-base">
+              <BigButton icon={<Printer className="w-5 h-5" />} onClick={() => window.print()} className="!text-base">{t('common.reprint')}</BigButton>
+              <BigButton variant="secondary" icon={<CheckCircle className="w-5 h-5" />} onClick={() => { setPrinted(null); window.focus(); }} className="!text-base">
                 {t('common.done')}
               </BigButton>
             </div>
@@ -249,18 +252,20 @@ export default function NewAppointment() {
 
       <div role="tablist" aria-label={t('staff.newAppointment')} className="flex gap-1 flex-wrap">
         <button type="button" role="tab" aria-selected={tab === 'quick'} className={tabBtn(tab === 'quick')} onClick={() => setTab('quick')}>
-          🎫 {t('staff.quickToken')}
+          <Ticket className="w-5 h-5 inline" /> {t('staff.quickToken')}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'usid'} className={tabBtn(tab === 'usid')} onClick={() => setTab('usid')}>
-          🔍 {t('staff.usidTab')}
+          <Search className="w-5 h-5 inline" /> {t('staff.usidTab')}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'new'} className={tabBtn(tab === 'new')} onClick={() => setTab('new')}>
-          🧑 {t('staff.newPatientTab')}
+          <UserPlus className="w-5 h-5 inline" /> {t('staff.newPatientTab')}
         </button>
       </div>
 
       <div className="bg-white border-2 border-primary rounded-b-2xl p-5 space-y-4 shadow">
-        {error && <p className="text-red-700 font-semibold" role="alert">⚠️ {error}</p>}
+        {error && <p className="text-red-700 font-semibold flex items-center gap-2" role="alert">
+          <AlertTriangle className="w-5 h-5" /> {error}
+        </p>}
 
         {/* Date + slot pickers shared by tabs B and C */}
         {tab !== 'quick' && (
@@ -296,7 +301,9 @@ export default function NewAppointment() {
 
         {tab === 'quick' && (
           <div className="space-y-4">
-            <p className="text-gray-700">⚡ {t('staff.quickTokenHint')}</p>
+            <p className="text-gray-700 flex items-center gap-2">
+              <Ticket className="w-5 h-5" /> {t('staff.quickTokenHint')}
+            </p>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="q-name" className="font-semibold block mb-1 text-sm">{t('common.name')} ({t('common.optional')})</label>
@@ -307,7 +314,7 @@ export default function NewAppointment() {
                 <input id="q-mobile" type="tel" inputMode="numeric" className={inputCls} value={quick.mobile} onChange={(e) => setQuick((f) => ({ ...f, mobile: e.target.value }))} />
               </div>
             </div>
-            <BigButton icon="🎫" onClick={issueQuick} disabled={busy} className="w-full sm:w-auto">
+            <BigButton icon={<Ticket className="w-5 h-5" />} onClick={issueQuick} disabled={busy} className="w-full sm:w-auto">
               {busy ? t('common.loading') : t('staff.issueToken')}
             </BigButton>
           </div>
@@ -321,19 +328,21 @@ export default function NewAppointment() {
                 <input id="na-usid" className={inputCls} value={usidInput} onChange={(e) => setUsidInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') lookupUsid(usidInput); }} />
               </div>
-              <BigButton variant="secondary" icon="🔍" onClick={() => lookupUsid(usidInput)} className="!text-base">{t('common.search')}</BigButton>
-              <BigButton variant="secondary" icon="📷" onClick={() => setScanning((s) => !s)} className="!text-base">{t('staff.scanQr')}</BigButton>
+              <BigButton variant="secondary" icon={<Search className="w-5 h-5" />} onClick={() => lookupUsid(usidInput)} className="!text-base">{t('common.search')}</BigButton>
+              <BigButton variant="secondary" icon={<Camera className="w-5 h-5" />} onClick={() => setScanning((s) => !s)} className="!text-base">{t('staff.scanQr')}</BigButton>
             </div>
             {usidError && <p className="text-red-700 font-semibold" role="alert">{usidError}</p>}
             {scanning && <div id="qr-reader" className="rounded-xl border-2 border-gray-300 overflow-hidden" aria-label="QR scanner" />}
 
             {found && (
               <div className="border-2 border-green-500 rounded-xl p-4 bg-green-50">
-                <p className="font-bold text-primary text-lg">✅ {found.usid}</p>
+                <p className="font-bold text-primary text-lg flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5" /> {found.usid}
+                </p>
                 <p className="font-semibold">{found.name} · {found.age} yrs · {found.gender}</p>
-                <p className="text-sm">📞 {found.phone || '—'}</p>
-                <p className="text-xs text-gray-600 mt-1">🩸 {found.bloodGroup} · {found.address}</p>
-                <BigButton icon="🎫" onClick={bookUsid} disabled={busy} className="mt-3">{busy ? t('common.loading') : t('staff.bookAndPrint')}</BigButton>
+                <p className="text-sm">{found.phone || '—'}</p>
+                <p className="text-xs text-gray-600 mt-1">{found.bloodGroup} · {found.address}</p>
+                <BigButton icon={<Ticket className="w-5 h-5" />} onClick={bookUsid} disabled={busy} className="mt-3">{busy ? t('common.loading') : t('staff.bookAndPrint')}</BigButton>
               </div>
             )}
           </div>
@@ -402,9 +411,9 @@ export default function NewAppointment() {
             </div>
             <label className="flex items-center gap-2 font-semibold">
               <input type="checkbox" className="w-6 h-6" checked={np.savePatient} onChange={setN('savePatient')} />
-              🪪 {t('staff.alsoSavePatient')}
+              <IdCard className="w-5 h-5" /> {t('staff.alsoSavePatient')}
             </label>
-            <BigButton icon="🎫" onClick={bookNewPatient} disabled={busy}>{busy ? t('common.loading') : t('staff.bookAndPrint')}</BigButton>
+            <BigButton icon={<Ticket className="w-5 h-5" />} onClick={bookNewPatient} disabled={busy}>{busy ? t('common.loading') : t('staff.bookAndPrint')}</BigButton>
           </div>
         )}
       </div>

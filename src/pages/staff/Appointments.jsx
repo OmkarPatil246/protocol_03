@@ -12,6 +12,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useRealtime } from '../../hooks/useRealtime.js';
 import { todayStr, addDays, formatNiceDate } from '../../lib/dates.js';
 import { cancelAppointment, slotLabel } from '../../lib/queue.js';
+import { Calendar, Home, PlusCircle, Radio, Building2, User, Printer, Search, Eye, Edit2, Ban, Inbox } from 'lucide-react';
 
 // Staff appointments: realtime list of today's tokens by default, date picker,
 // filters, search, row actions, and the printable queue list fallback.
@@ -77,9 +78,12 @@ export default function StaffAppointments() {
 
   if (printMode) {
     return (
-      <Layout surface="staff" title={`🖨️ ${t('staff.printQueueList')}`}>
+      <Layout surface="staff" title={t('staff.printQueueList')}>
         <div className="print-area bg-white p-6 rounded-xl">
-          <h2 className="text-xl font-bold">🏥 {profile?.hospitalId} — {formatNiceDate(date)}</h2>
+          <h2 className="text-xl font-bold flex items-center gap-2">
+            <Building2 className="w-5 h-5" />
+            {profile?.hospitalId} — {formatNiceDate(date)}
+          </h2>
           <p className="text-sm mb-3">{t('staff.printListNote')}</p>
           <table className="w-full border-collapse text-sm">
             <thead>
@@ -108,8 +112,8 @@ export default function StaffAppointments() {
           </table>
         </div>
         <div className="flex gap-3 mt-4 no-print">
-          <BigButton icon="🖨️" onClick={() => window.print()}>{t('common.print')}</BigButton>
-          <BigButton variant="secondary" icon="←" onClick={() => setPrintMode(false)}>{t('common.back')}</BigButton>
+          <BigButton icon={<Printer className="w-5 h-5" />} onClick={() => window.print()}>{t('common.print')}</BigButton>
+          <BigButton variant="secondary" onClick={() => setPrintMode(false)}>{t('common.back')}</BigButton>
         </div>
       </Layout>
     );
@@ -120,14 +124,14 @@ export default function StaffAppointments() {
   return (
     <Layout
       surface="staff"
-      title={`📅 ${t('staff.appointments')}`}
+      title={t('staff.appointments')}
       nav={[
-        { to: '/staff', icon: '🏠', label: t('staff.home'), end: true },
-        { to: '/staff/appointments', icon: '📅', label: t('staff.appointments') },
-        { to: '/staff/new', icon: '➕', label: t('staff.newAppointment') },
-        { to: '/staff/queue', icon: '📣', label: t('staff.queueControl') },
-        { to: '/staff/hospital', icon: '🏥', label: t('staff.hospitalSettings') },
-        { to: '/staff/profile', icon: '👤', label: t('staff.staffProfile') },
+        { to: '/staff', icon: <Home className="w-5 h-5" />, label: t('staff.home'), end: true },
+        { to: '/staff/appointments', icon: <Calendar className="w-5 h-5" />, label: t('staff.appointments') },
+        { to: '/staff/new', icon: <PlusCircle className="w-5 h-5" />, label: t('staff.newAppointment') },
+        { to: '/staff/queue', icon: <Radio className="w-5 h-5" />, label: t('staff.queueControl') },
+        { to: '/staff/hospital', icon: <Building2 className="w-5 h-5" />, label: t('staff.hospitalSettings') },
+        { to: '/staff/profile', icon: <User className="w-5 h-5" />, label: t('staff.staffProfile') },
       ]}
     >
       <div className="flex flex-wrap gap-3 items-end mb-4">
@@ -153,10 +157,12 @@ export default function StaffAppointments() {
           </select>
         </div>
         <div className="flex-1 min-w-[200px]">
-          <label htmlFor="sa-search" className="font-semibold block mb-1 text-sm">🔎 {t('staff.searchTokens')}</label>
+          <label htmlFor="sa-search" className="font-semibold block mb-1 text-sm flex items-center gap-1">
+            <Search className="w-4 h-4" /> {t('staff.searchTokens')}
+          </label>
           <input id="sa-search" className={`${inputCls} w-full`} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <BigButton variant="secondary" icon="🖨️" onClick={() => setPrintMode(true)} className="!text-base">
+        <BigButton variant="secondary" icon={<Printer className="w-5 h-5" />} onClick={() => setPrintMode(true)} className="!text-base">
           {t('staff.printQueueList')}
         </BigButton>
       </div>
@@ -185,26 +191,34 @@ export default function StaffAppointments() {
                 <td className="px-3 py-2"><StatusBadge status={a.status} /></td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap gap-1">
-                    <button type="button" onClick={() => setViewAppt(a)} className="px-2 py-1 rounded bg-gray-200 font-semibold" title={t('common.view')}>👁️</button>
-                    <Link to="/staff/new" state={{ edit: a }} className={`px-2 py-1 rounded font-semibold ${canEdit(a) ? 'bg-amber-200' : 'bg-gray-100 opacity-50 cursor-not-allowed'}`} title={canEdit(a) ? t('common.edit') : cancelReason(a)} aria-disabled={!canEdit(a)}>✏️</Link>
+                    <button type="button" onClick={() => setViewAppt(a)} className="px-2 py-1 rounded bg-gray-200 font-semibold flex items-center gap-1" title={t('common.view')}>
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <Link to="/staff/new" state={{ edit: a }} className={`px-2 py-1 rounded font-semibold flex items-center gap-1 ${canEdit(a) ? 'bg-amber-200' : 'bg-gray-100 opacity-50 cursor-not-allowed'}`} title={canEdit(a) ? t('common.edit') : cancelReason(a)} aria-disabled={!canEdit(a)}>
+                      <Edit2 className="w-4 h-4" />
+                    </Link>
                     <button
                       type="button"
                       onClick={() => canEdit(a) && setConfirmCancel(a)}
-                      className={`px-2 py-1 rounded font-semibold ${canEdit(a) ? 'bg-red-200' : 'bg-gray-100 opacity-50 cursor-not-allowed'}`}
+                      className={`px-2 py-1 rounded font-semibold flex items-center gap-1 ${canEdit(a) ? 'bg-red-200' : 'bg-gray-100 opacity-50 cursor-not-allowed'}`}
                       title={canEdit(a) ? t('staff.cancelToken') : cancelReason(a)}
                       aria-disabled={!canEdit(a)}
                     >
-                      🚫
+                      <Ban className="w-4 h-4" />
                     </button>
                     {a.date === todayStr() && a.status === 'waiting' && (
-                      <button type="button" onClick={() => markCalledShortcut(a)} className="px-2 py-1 rounded bg-green-200 font-semibold" title={t('staff.callNext')}>📣</button>
+                      <button type="button" onClick={() => markCalledShortcut(a)} className="px-2 py-1 rounded bg-green-200 font-semibold flex items-center gap-1" title={t('staff.callNext')}>
+                        <Radio className="w-4 h-4" />
+                      </button>
                     )}
                   </div>
                 </td>
               </tr>
             ))}
             {filtered.length === 0 && (
-              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-600" role="status">📭 {t('common.empty')}</td></tr>
+              <tr><td colSpan={7} className="px-3 py-6 text-center text-gray-600 flex items-center justify-center gap-2" role="status">
+                <Inbox className="w-5 h-5" /> {t('common.empty')}
+              </td></tr>
             )}
           </tbody>
         </table>
@@ -226,10 +240,10 @@ export default function StaffAppointments() {
         )}
       </Modal>
 
-      <Modal open={!!confirmCancel} onClose={() => setConfirmCancel(null)} title={`🚫 ${t('staff.cancelToken')}`}>
+      <Modal open={!!confirmCancel} onClose={() => setConfirmCancel(null)} title={t('staff.cancelToken')}>
         <p className="text-lg">{t('staff.cancelTokenConfirm')}</p>
         <div className="flex gap-3 mt-4">
-          <BigButton variant="danger" icon="🚫" onClick={doCancel}>{t('common.confirm')}</BigButton>
+          <BigButton variant="danger" icon={<Ban className="w-5 h-5" />} onClick={doCancel}>{t('common.confirm')}</BigButton>
           <BigButton variant="secondary" onClick={() => setConfirmCancel(null)}>{t('common.cancel')}</BigButton>
         </div>
       </Modal>
