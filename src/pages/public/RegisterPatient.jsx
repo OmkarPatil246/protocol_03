@@ -14,14 +14,18 @@ export default function RegisterPatient() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    name: '', age: '', gender: '', bloodGroup: '', address: '', mobile: '',
-    password: '', problem: '', r1name: '', r1phone: '', r2name: '', r2phone: '', photo: null,
+    name: '', age: '', gender: '', bloodGroup: '', address: '', mobile: '', whatsapp: '', sameAsPhone: true,
+    password: '', 
+    // Split medical notes
+    allergies: '', medicines: '', conditions: '', medicalOther: '',
+    r1name: '', r1phone: '', r2name: '', r2phone: '', photo: null,
   });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(null); // { usid, patient }
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target ? e.target.value : e }));
+  const setCheck = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.checked }));
 
   const validate = () => {
     const errs = {};
@@ -74,6 +78,11 @@ export default function RegisterPatient() {
       }
       if (!usid) throw new Error('usid generation failed');
 
+      // Combine medical notes for backward compatibility
+      const problem = [form.allergies, form.medicines, form.conditions, form.medicalOther]
+        .filter(x => x.trim())
+        .join(' | ');
+
       const patient = {
         usid,
         uid,
@@ -82,8 +91,15 @@ export default function RegisterPatient() {
         gender: form.gender,
         bloodGroup: form.bloodGroup,
         phone: normalizeMobile(form.mobile),
+        whatsapp: form.sameAsPhone ? normalizeMobile(form.mobile) : normalizeMobile(form.whatsapp),
         address: form.address.trim(),
-        problem: form.problem.trim(),
+        problem: problem, // Combined for backward compatibility
+        medicalNotes: { // New structured format
+          allergies: form.allergies.trim(),
+          medicines: form.medicines.trim(),
+          conditions: form.conditions.trim(),
+          other: form.medicalOther.trim(),
+        },
         relatives: {
           r1: { name: form.r1name.trim(), phone: normalizeMobile(form.r1phone) },
           ...(form.r2name.trim() ? { r2: { name: form.r2name.trim(), phone: normalizeMobile(form.r2phone) } } : {}),
@@ -183,19 +199,41 @@ export default function RegisterPatient() {
                 <Err k="gender" />
               </div>
             </div>
+            <div>
+              <label htmlFor="p-blood" className="font-semibold block mb-1">{t('common.bloodGroup')} *</label>
+              <select id="p-blood" className={inputCls} value={form.bloodGroup} onChange={set('bloodGroup')} required>
+                <option value="">--</option>
+                {['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'Unknown'].map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <Err k="bloodGroup" />
+            </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="p-blood" className="font-semibold block mb-1">{t('common.bloodGroup')} *</label>
-                <select id="p-blood" className={inputCls} value={form.bloodGroup} onChange={set('bloodGroup')} required>
-                  <option value="">--</option>
-                  {['A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−', 'Unknown'].map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
-                <Err k="bloodGroup" />
-              </div>
               <div>
                 <label htmlFor="p-mobile" className="font-semibold block mb-1">{t('common.mobile')} *</label>
                 <input id="p-mobile" type="tel" inputMode="numeric" maxLength={12} className={inputCls} value={form.mobile} onChange={set('mobile')} required />
                 <Err k="mobile" />
+              </div>
+              <div>
+                <label htmlFor="p-whatsapp" className="font-semibold block mb-1">WhatsApp</label>
+                <input 
+                  id="p-whatsapp" 
+                  type="tel" 
+                  inputMode="numeric" 
+                  maxLength={12} 
+                  className={inputCls} 
+                  value={form.sameAsPhone ? form.mobile : form.whatsapp} 
+                  onChange={set('whatsapp')}
+                  disabled={form.sameAsPhone}
+                />
+                <label className="flex items-center gap-2 mt-1 text-sm">
+                  <input 
+                    type="checkbox" 
+                    checked={form.sameAsPhone} 
+                    onChange={setCheck('sameAsPhone')}
+                    className="w-4 h-4"
+                  />
+                  <span>Same as phone</span>
+                </label>
               </div>
             </div>
             <div>
@@ -203,10 +241,27 @@ export default function RegisterPatient() {
               <textarea id="p-addr" rows={2} className={inputCls} value={form.address} onChange={set('address')} required />
               <Err k="address" />
             </div>
-            <div>
-              <label htmlFor="p-problem" className="font-semibold block mb-1">{t('common.problem')} <span className="text-gray-500 text-sm">({t('common.problemOptional')})</span></label>
-              <textarea id="p-problem" rows={2} className={inputCls} value={form.problem} onChange={set('problem')} />
-            </div>
+            <fieldset className="border-2 border-gray-200 rounded-xl p-3">
+              <legend className="font-bold px-2">🏥 Medical Information <span className="text-gray-500 text-sm">(all optional)</span></legend>
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="p-allergies" className="font-semibold block mb-1 text-sm">Allergies</label>
+                  <textarea id="p-allergies" rows={2} className={inputCls} value={form.allergies} onChange={set('allergies')} placeholder="e.g., Penicillin, Peanuts..." />
+                </div>
+                <div>
+                  <label htmlFor="p-medicines" className="font-semibold block mb-1 text-sm">Current Medicines</label>
+                  <textarea id="p-medicines" rows={2} className={inputCls} value={form.medicines} onChange={set('medicines')} placeholder="e.g., Aspirin 100mg daily..." />
+                </div>
+                <div>
+                  <label htmlFor="p-conditions" className="font-semibold block mb-1 text-sm">Previous Conditions</label>
+                  <textarea id="p-conditions" rows={2} className={inputCls} value={form.conditions} onChange={set('conditions')} placeholder="e.g., Diabetes, Hypertension..." />
+                </div>
+                <div>
+                  <label htmlFor="p-other" className="font-semibold block mb-1 text-sm">Other Important Info</label>
+                  <textarea id="p-other" rows={2} className={inputCls} value={form.medicalOther} onChange={set('medicalOther')} placeholder="Any other medical information..." />
+                </div>
+              </div>
+            </fieldset>
 
             <fieldset className="border-2 border-gray-200 rounded-xl p-3">
               <legend className="font-bold px-2">{t('common.relatives')}</legend>

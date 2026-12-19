@@ -28,6 +28,7 @@ export default function QueueControl() {
   const [confirmCall, setConfirmCall] = useState(null);
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState('');
+  const [todayAppts, setTodayAppts] = useState({});
 
   // Hydrate today's appointments from the index + full appointment records.
   const indexData = useRealtime(hospitalId ? `hospitalAppointments/${hospitalId}/${today}` : null).data;

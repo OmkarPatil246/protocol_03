@@ -11,7 +11,10 @@ html {
 }
 
 body {
-  @apply bg-cream text-gray-900 antialiased;
+  background-color: #faf9f6;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ---------- Text size modes (A / A+ / A++) ---------- */

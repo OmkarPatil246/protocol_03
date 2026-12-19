@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap, ScaleControl } from 'react-leaflet';
 import { useEffect, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -48,6 +48,7 @@ export default function MapPicker({ lat, lng, onPick, height = '320px' }) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         />
+        <ScaleControl position="bottomleft" imperial={false} />
         <ClickWatcher onPick={(la, ln) => onPick(la, ln)} />
         <Recenter center={{ lat: center[0], lng: center[1] }} />
         {lat != null && lng != null && (
