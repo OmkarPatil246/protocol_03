@@ -8,6 +8,7 @@ import { useRealtime } from '../../hooks/useRealtime.js';
 import { todayStr } from '../../lib/dates.js';
 import { peopleAhead } from '../../lib/queue.js';
 import { waitMinutesLabel, DEFAULT_SERVICE_SEC } from '../../lib/wait.js';
+import { Home, MapPin, Calendar, Ticket, User, IdCard, Radio, Clock } from 'lucide-react';
 
 // Patient home: greeting, big buttons, live status card for today's token,
 // and a download-card button.
@@ -39,47 +40,57 @@ export default function PatientHome() {
   }, [activeToday, queue]);
 
   const patientNav = [
-    { to: '/app', icon: '🏠', label: t('patient.home'), end: true },
-    { to: '/app/near-me', icon: '🗺️', label: t('patient.nearMe') },
-    { to: '/app/book', icon: '📅', label: t('patient.book') },
-    { to: '/app/appointments', icon: '🎫', label: t('patient.myAppointments') },
-    { to: '/app/profile', icon: '👤', label: t('patient.profileTitle') },
+    { to: '/app', icon: <Home className="w-5 h-5" />, label: t('patient.home'), end: true },
+    { to: '/app/near-me', icon: <MapPin className="w-5 h-5" />, label: t('patient.nearMe') },
+    { to: '/app/book', icon: <Calendar className="w-5 h-5" />, label: t('patient.book') },
+    { to: '/app/appointments', icon: <Ticket className="w-5 h-5" />, label: t('patient.myAppointments') },
+    { to: '/app/profile', icon: <User className="w-5 h-5" />, label: t('patient.profileTitle') },
   ];
 
   return (
     <Layout surface="patient" nav={patientNav}>
-      <h1 className="text-3xl font-bold text-primary">
-        🙏 {t('patient.greeting')}, {profile?.name?.split(' ')[0] || ''}!
+      <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
+        {t('patient.greeting')}, {profile?.name?.split(' ')[0] || ''}!
       </h1>
 
       {live && activeToday ? (
         <div className="mt-4 bg-primary text-white rounded-2xl p-5 shadow-lg" aria-live="polite">
-          <p className="font-bold text-accent-light text-lg">🎫 {t('patient.activeToday')}</p>
+          <p className="font-bold text-accent-light text-lg flex items-center gap-2">
+            <Ticket className="w-5 h-5" /> {t('patient.activeToday')}
+          </p>
           <div className="flex flex-wrap items-end gap-4 mt-1">
             <p className="text-5xl font-black">{activeToday.tokenNo}</p>
-            <div className="text-lg">
-              <p>📣 {t('patient.nowCalling')}: <strong>{live.nowCalling ?? '—'}</strong></p>
-              <p>👥 {t('patient.peopleAhead')}: <strong>{live.ahead}</strong></p>
-              <p>🕒 {t('patient.estWait')}: <strong>{live.ahead === 0 ? t('common.yourTurn') : t('patient.aboutMin', { min: live.waitMin })}</strong></p>
+            <div className="text-lg space-y-1">
+              <p className="flex items-center gap-2">
+                <Radio className="w-5 h-5" /> {t('patient.nowCalling')}: <strong>{live.nowCalling ?? '—'}</strong>
+              </p>
+              <p className="flex items-center gap-2">
+                <User className="w-5 h-5" /> {t('patient.peopleAhead')}: <strong>{live.ahead}</strong>
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock className="w-5 h-5" /> {t('patient.estWait')}: <strong>{live.ahead === 0 ? t('common.yourTurn') : t('patient.aboutMin', { min: live.waitMin })}</strong>
+              </p>
             </div>
           </div>
           <p className="mt-2 text-sm opacity-80">{activeToday.hospitalName} · {activeToday.slotStart ? `${activeToday.slotStart.slice(0, 2)}:${activeToday.slotStart.slice(2, 4)}` : t('staff.walkinLabel')}</p>
         </div>
       ) : (
-        <p className="mt-4 bg-white border-2 border-gray-300 rounded-xl p-4 text-gray-700">📭 {t('patient.noAppointments')}</p>
+        <p className="mt-4 bg-white border-2 border-gray-300 rounded-xl p-4 text-gray-700 flex items-center gap-2">
+          <Ticket className="w-5 h-5 text-gray-400" /> {t('patient.noAppointments')}
+        </p>
       )}
 
       <div className="grid gap-4 mt-6 sm:grid-cols-2">
-        <BigButton icon="🗺️" onClick={() => navigate('/app/near-me')}>{t('patient.findNear')}</BigButton>
-        <BigButton icon="📅" variant="accent" onClick={() => navigate('/app/book')}>{t('patient.book')}</BigButton>
+        <BigButton icon={<MapPin className="w-5 h-5" />} onClick={() => navigate('/app/near-me')}>{t('patient.findNear')}</BigButton>
+        <BigButton icon={<Calendar className="w-5 h-5" />} variant="accent" onClick={() => navigate('/app/book')}>{t('patient.book')}</BigButton>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
-        <Link to="/app/card" className="inline-flex items-center gap-2 font-bold rounded-xl px-5 py-3 min-h-tap bg-white border-2 border-primary text-primary shadow">
-          <span aria-hidden="true">🪪</span> {t('patient.downloadCard')}
+        <Link to="/app/card" className="inline-flex items-center gap-2 font-bold rounded-xl px-5 py-3 min-h-tap bg-white border-2 border-primary text-primary shadow hover:bg-gray-50 transition-colors">
+          <IdCard className="w-5 h-5" aria-hidden="true" /> {t('patient.downloadCard')}
         </Link>
-        <Link to="/app/appointments" className="inline-flex items-center gap-2 font-bold rounded-xl px-5 py-3 min-h-tap bg-white border-2 border-primary text-primary shadow">
-          <span aria-hidden="true">🎫</span> {t('patient.myAppointments')}
+        <Link to="/app/appointments" className="inline-flex items-center gap-2 font-bold rounded-xl px-5 py-3 min-h-tap bg-white border-2 border-primary text-primary shadow hover:bg-gray-50 transition-colors">
+          <Ticket className="w-5 h-5" aria-hidden="true" /> {t('patient.myAppointments')}
         </Link>
       </div>
     </Layout>
