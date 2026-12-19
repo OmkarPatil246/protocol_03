@@ -21,12 +21,17 @@ export default function Layout({ children, title, nav, surface = 'patient' }) {
       <header className="bg-primary text-white shadow-md no-print">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
           <Link to={surface === 'staff' ? '/staff' : '/app'} className="flex items-center gap-2 text-white">
-            <span aria-hidden="true" className="text-2xl">🏥</span>
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
             <span className="font-bold text-lg">{t('appName')}</span>
           </Link>
           {profile && (
-            <span className="text-sm bg-primary-light px-2 py-1 rounded-full" role="status">
-              {profile.role === 'staff' ? '👨‍💼' : '🧑'} {profile.name}
+            <span className="text-sm bg-primary-light px-3 py-1 rounded-full flex items-center gap-2" role="status">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              {profile.name}
               {profile.role === 'staff' && profile.hospitalId ? ` · ${profile.hospitalId}` : ''}
             </span>
           )}
@@ -103,7 +108,7 @@ export default function Layout({ children, title, nav, surface = 'patient' }) {
       </main>
 
       <footer className="bg-primary-dark text-white text-center text-sm py-3 no-print">
-        🛡️ {t('landing.demo')} · {t('landing.noPhone')}
+        {t('landing.demo')} · {t('landing.noPhone')}
       </footer>
     </div>
   );

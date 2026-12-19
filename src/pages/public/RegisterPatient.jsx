@@ -146,18 +146,40 @@ export default function RegisterPatient() {
           </div>
         </header>
         <main className="flex-1 max-w-xl mx-auto px-4 py-8 text-center">
-          <p className="text-5xl" aria-hidden="true">🎉</p>
-          <h1 className="text-2xl font-bold text-primary mt-2">{t('patient.tokenBooked')}</h1>
+          <svg className="w-20 h-20 mx-auto text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h1 className="text-2xl font-bold text-primary mt-4">{t('patient.tokenBooked')}</h1>
           <p className="text-lg mt-1">{t('patient.idCard')}</p>
           <div className="flex flex-col items-center gap-3 mt-6">
             <IdCard patient={created.patient} side="front" langLabel={t('common.language')} />
             <IdCard patient={created.patient} side="back" langLabel={t('common.language')} />
           </div>
           <div className="flex flex-wrap justify-center gap-3 mt-6">
-            <button type="button" onClick={() => toPng(created.patient, 'front')} className="bg-primary text-white font-bold px-4 py-3 min-h-tap rounded-xl">⬇️ {t('patient.downloadPng')}</button>
-            <button type="button" onClick={() => toPdf(created.patient)} className="bg-primary text-white font-bold px-4 py-3 min-h-tap rounded-xl">📄 {t('patient.downloadPdf')}</button>
-            <button type="button" onClick={() => window.print()} className="bg-white border-2 border-primary text-primary font-bold px-4 py-3 min-h-tap rounded-xl">🖨️ {t('common.print')}</button>
-            <Link to="/app" className="bg-accent text-white font-bold px-4 py-3 min-h-tap rounded-xl">🏠 {t('patient.home')}</Link>
+            <button type="button" onClick={() => toPng(created.patient, 'front')} className="bg-primary text-white font-bold px-4 py-3 min-h-tap rounded-xl flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              {t('patient.downloadPng')}
+            </button>
+            <button type="button" onClick={() => toPdf(created.patient)} className="bg-primary text-white font-bold px-4 py-3 min-h-tap rounded-xl flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              {t('patient.downloadPdf')}
+            </button>
+            <button type="button" onClick={() => window.print()} className="bg-white border-2 border-primary text-primary font-bold px-4 py-3 min-h-tap rounded-xl flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              {t('common.print')}
+            </button>
+            <Link to="/app" className="bg-accent text-white font-bold px-4 py-3 min-h-tap rounded-xl flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+              {t('patient.home')}
+            </Link>
           </div>
         </main>
       </div>
@@ -168,7 +190,13 @@ export default function RegisterPatient() {
     <div className="min-h-screen bg-cream flex flex-col">
       <header className="bg-primary text-white">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
-          <Link to="/" className="text-white font-bold flex items-center gap-2">← <span aria-hidden="true">🏥</span> {t('appName')}</Link>
+          <Link to="/" className="text-white font-bold flex items-center gap-2">
+            ← 
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            {t('appName')}
+          </Link>
           <div className="ml-auto"><LanguageSwitcher /></div>
         </div>
       </header>

@@ -53,12 +53,12 @@ export default function HospitalMap({ hospitals = [], userPos, center = [16.8524
               <strong style={{ fontSize: '16px' }}>{h.name}</strong><br />
               <span style={{ fontSize: '12px', color: '#666' }}>{h.type || 'Hospital'}</span><br />
               <div style={{ margin: '8px 0', fontSize: '13px' }}>
-                📍 {h.address}<br />
+                <span style={{ fontWeight: '500' }}>Address:</span> {h.address}<br />
                 {h.distanceKm != null && <><span style={{ color: '#0F766E', fontWeight: 'bold' }}>{h.distanceKm.toFixed(1)} km away</span><br /></>}
-                📞 {h.phone || 'N/A'}
+                <span style={{ fontWeight: '500' }}>Phone:</span> {h.phone || 'N/A'}
               </div>
               <div style={{ marginTop: '8px', padding: '6px', background: '#F0FDF4', borderRadius: '4px', fontSize: '13px' }}>
-                <strong>🕒 Today's Hours:</strong><br />
+                <strong>Today's Hours:</strong><br />
                 {formatWorkingHours(h.workingHours)}
               </div>
               {h.slotMinutes && (

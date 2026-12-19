@@ -15,10 +15,10 @@ const Card = forwardRef(function Card({ patient, side = 'front', langLabel = 'En
           <div className="flex-1 text-[8px] leading-snug">
             <p className="font-bold mb-0.5">Relatives / Emergency contacts:</p>
             {patient.relatives?.r1 && (
-              <p>1. {patient.relatives.r1.name} · 📞 {patient.relatives.r1.phone}</p>
+              <p>1. {patient.relatives.r1.name} · {patient.relatives.r1.phone}</p>
             )}
             {patient.relatives?.r2 && (
-              <p>2. {patient.relatives.r2.name} · 📞 {patient.relatives.r2.phone}</p>
+              <p>2. {patient.relatives.r2.name} · {patient.relatives.r2.phone}</p>
             )}
             {!patient.relatives?.r1 && <p>—</p>}
             <p className="mt-1 italic text-gray-600">Please carry this card. Show it at reception.</p>
@@ -34,7 +34,9 @@ const Card = forwardRef(function Card({ patient, side = 'front', langLabel = 'En
   return (
     <div ref={ref} className={common} role="img" aria-label="ID card front">
       <div className="flex items-center gap-1 border-b border-primary pb-0.5 mb-1">
-        <span aria-hidden="true" className="text-[10px]">🏥</span>
+        <svg className="w-3 h-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+        </svg>
         <span className="text-[7px] font-bold text-primary">SwasthQueue · Patient ID Card</span>
         <span className="ml-auto text-[6px] text-gray-500">{langLabel}</span>
       </div>
